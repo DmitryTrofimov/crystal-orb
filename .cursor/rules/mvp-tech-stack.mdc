@@ -1,0 +1,55 @@
+---
+description: CrystalOrb MVP technology stack, iteration workflow, and documentation guardrails
+alwaysApply: true
+---
+
+# CrystalOrb MVP
+
+## Product scope (MVP)
+
+Self-hosted app for scanning and storing Magic: The Gathering cards, with a pluggable AI agent for deck building and analysis.
+
+## Technology Stack
+
+Use only these for MVP unless the user explicitly approves expansion:
+
+### Frontend
+
+- Next.js (App Router)
+- React
+- TypeScript (`strict: true`)
+- Tailwind CSS
+
+### Backend / BaaS — Supabase
+
+- Auth
+- PostgreSQL
+- Storage
+- Edge Functions
+
+- Prefer official SDKs and patterns for Next.js and Supabase.
+- Do not introduce alternate databases, ORMs, or frameworks without user approval.
+- AI agent integration should be pluggable; defer non-MVP AI providers until requested.
+
+## Conventions
+
+- **TypeScript**: `strict: true`; explicit types at boundaries (API, forms, env).
+- **Styling**: Tailwind utilities; prefer existing UI components over custom primitives.
+- **Next.js**: Server Components by default; add `"use client"` only when needed; env vars via `process.env` on the server or `NEXT_PUBLIC_*` on the client; validate with Zod at app boundaries.
+- **React**: functional components; extract custom hooks for reusable logic.
+- **Supabase Auth**: protect routes via middleware or server/session checks.
+- **PostgreSQL**: access via Supabase client; respect RLS policies.
+- **Storage**: validate file types and sizes before upload.
+- **Edge Functions**: use for webhooks, privileged operations, and logic close to Supabase.
+
+## Delivery: small complete iterations
+
+- Ship work in **small, finished slices** — each slice should be reviewable and leave the repo in a working state.
+- One iteration = one clear outcome (e.g. schema + migration, one screen, one API flow), not a large unfinished batch.
+- Avoid speculative features; implement what the current task requires.
+
+## Documentation
+
+- When documentation is written, use **English** only.
+- **Do not** create or fill documentation files (README, ADRs, inline doc sites, etc.) unless the user explicitly asks.
+- Code comments: only where non-obvious; self-explanatory code over comment noise.
