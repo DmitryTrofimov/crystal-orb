@@ -13,15 +13,17 @@ type DataTableProps = {
   toolbar: ReactNode;
   children: ReactNode;
   tableClassName?: string;
+  pagination?: ReactNode;
 };
 
-export function DataTable({ toolbar, children, tableClassName = "min-w-[40rem]" }: DataTableProps) {
+export function DataTable({ toolbar, children, tableClassName = "min-w-[40rem]", pagination }: DataTableProps) {
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center gap-3">{toolbar}</div>
       <div className="overflow-x-auto rounded-2xl border border-violet-400/20 bg-black/35 shadow-[0_0_24px_rgba(168,85,247,0.12)]">
         <table className={`w-full table-fixed border-collapse text-left text-sm ${tableClassName}`}>{children}</table>
       </div>
+      {pagination}
     </div>
   );
 }

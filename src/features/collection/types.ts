@@ -3,9 +3,14 @@ export type CollectionEntry = {
   name: string;
   collectorNumber: string;
   manaCost: string;
+  colors: string[];
   quantity: number;
-  price: string;
+  usd: number | null;
+  usdFoil: number | null;
+  eur: number | null;
+  eurFoil: number | null;
   setCode: string;
+  setName: string;
   rarity: string;
 };
 

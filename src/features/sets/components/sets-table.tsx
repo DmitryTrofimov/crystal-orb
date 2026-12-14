@@ -13,6 +13,7 @@ import {
   tableSelectClassName,
 } from "@/components/ui/data-table";
 import { SetCode } from "@/components/ui/set-code";
+import { TABLE_PAGE_SIZE, TablePagination, useTablePage } from "@/components/ui/table-pagination";
 import type { CatalogSet } from "@/features/sets/types";
 import { capitalize } from "@/lib/text";
 
@@ -144,6 +145,9 @@ export function SetsTable({ sets }: SetsTableProps) {
       return matchesType && matchesName && matchesYear;
     })
     .toSorted((a, b) => compareSets(a, b, sortKey, sortDir));
+  const paginationKey = `${nameQuery}|${setType}|${activeYearFrom ?? ""}|${activeYearTo ?? ""}|${sortKey}|${sortDir}`;
+  const tablePage = useTablePage(visibleSets.length, paginationKey);
+  const pageSets = visibleSets.slice(tablePage.start, tablePage.start + TABLE_PAGE_SIZE);
 
   function toggleSort(key: SortKey) {
     if (sortKey === key) {
@@ -267,6 +271,9 @@ export function SetsTable({ sets }: SetsTableProps) {
           </button>
         </>
       }
+      pagination={
+        <TablePagination page={tablePage.page} pageCount={tablePage.pageCount} onPageChange={tablePage.setPage} />
+      }
     >
       <colgroup>
         <col />
@@ -283,7 +290,7 @@ export function SetsTable({ sets }: SetsTableProps) {
         <DataTableHeader>Card Count</DataTableHeader>
       </DataTableHead>
       <tbody>
-        {visibleSets.map((set) => (
+        {pageSets.map((set) => (
           <DataTableRow key={set.id}>
             <DataTableCell>{set.name}</DataTableCell>
             <DataTableCell className="whitespace-nowrap">
