@@ -9,7 +9,7 @@ import {
   resolveDisplayTypeLine,
   resolveImageUrl,
 } from "@/features/card-details/lib/resolve-card-display";
-import type { CardDetail, CardFace } from "@/features/card-details/types";
+import type { CardDetail, CardFace, CardLegality } from "@/features/card-details/types";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { capitalize, singleDash } from "@/lib/text";
 
@@ -27,7 +27,32 @@ const cardFaceRowSchema = z.object({
   crop: z.string().nullable(),
 });
 
+const FORMAT_ORDER = [
+  "standard",
+  "pioneer",
+  "modern",
+  "legacy",
+  "vintage",
+  "commander",
+  "oathbreaker",
+  "alchemy",
+  "historic",
+  "brawl",
+  "competitivebrawl",
+  "timeless",
+  "pauper",
+  "penny",
+] as const;
+
+const legalityStatusSchema = z.enum(["legal", "not_legal", "restricted", "banned"]);
+
+const legalityRowSchema = z.object({
+  format: z.string(),
+  status: legalityStatusSchema,
+});
+
 const cardRowSchema = z.object({
+  oracle_id: z.uuid(),
   name: z.string(),
   collector_number: z.string(),
   mana_cost: z.string().nullable(),
@@ -42,9 +67,19 @@ const cardRowSchema = z.object({
   crop: z.string().nullable(),
   sets: z.object({
     code: z.string(),
+    name: z.string(),
   }),
   card_faces: z.array(cardFaceRowSchema),
 });
+
+function mapLegalities(rows: z.infer<typeof legalityRowSchema>[]): CardLegality[] {
+  const byFormat = new Map(rows.map((row) => [row.format, row.status]));
+
+  return FORMAT_ORDER.flatMap((format) => {
+    const status = byFormat.get(format);
+    return status ? [{ format, status }] : [];
+  });
+}
 
 function mapFaces(card: z.infer<typeof cardRowSchema>): CardFace[] {
   return card.card_faces
@@ -81,6 +116,7 @@ export async function cardDetails(
     .from("cards")
     .select(
       `
+        oracle_id,
         name,
         collector_number,
         mana_cost,
@@ -93,7 +129,7 @@ export async function cardDetails(
         defense,
         rarity,
         crop,
-        sets!inner(code),
+        sets!inner(code, name),
         card_faces(face_index, name, mana_cost, type_line, oracle_text, flavor_text, power, toughness, loyalty, defense, crop)
       `
     )
@@ -112,6 +148,16 @@ export async function cardDetails(
 
   const card = cardRowSchema.parse(data);
   const faces = mapFaces(card);
+  const { data: legalityData, error: legalityError } = await supabase
+    .from("card_legalities")
+    .select("format, status")
+    .eq("oracle_id", card.oracle_id);
+
+  if (legalityError) {
+    throw new Error(`Failed to load card legalities: ${legalityError.message}`);
+  }
+
+  const legalities = mapLegalities(z.array(legalityRowSchema).parse(legalityData ?? []));
 
   return {
     name: card.name,
@@ -131,6 +177,9 @@ export async function cardDetails(
       card.card_faces
     ),
     imageUrl: resolveImageUrl(card.crop, card.card_faces),
+    setCode: card.sets.code,
+    setName: card.sets.name,
     faces,
+    legalities,
   };
 }

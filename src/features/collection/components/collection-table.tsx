@@ -2,7 +2,8 @@
 
 import { ChevronDown, ChevronUp } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useState } from "react";
 import {
   DataTable,
   DataTableCell,
@@ -98,8 +99,16 @@ function compareCards(a: CollectionEntry, b: CollectionEntry, key: SortKey, dir:
 }
 
 export function CollectionTable({ entries }: CollectionTableProps) {
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const setFromUrl = searchParams.get("set") ?? "";
   const [name, setName] = useState("");
-  const [setCode, setSetCode] = useState("");
+  const [setCode, setSetCode] = useState(setFromUrl);
+
+  useEffect(() => {
+    setSetCode(setFromUrl);
+  }, [setFromUrl]);
   const [colors, setColors] = useState<string[]>([]);
   const [rarities, setRarities] = useState<string[]>([]);
   const [showEuro, setShowEuro] = useState(false);
@@ -126,6 +135,19 @@ export function CollectionTable({ entries }: CollectionTableProps) {
   const paginationKey = `${query}|${setCode}|${colors.join(",")}|${rarities.join(",")}|${sortKey ?? ""}|${sortDir}`;
   const tablePage = useTablePage(visibleCards.length, paginationKey);
   const pageCards = visibleCards.slice(tablePage.start, tablePage.start + TABLE_PAGE_SIZE);
+
+  function applySetCode(code: string) {
+    setSetCode(code);
+    const params = new URLSearchParams(searchParams.toString());
+    if (code === "") {
+      params.delete("set");
+    } else {
+      params.set("set", code.toLowerCase());
+    }
+
+    const query = params.toString();
+    router.replace(query === "" ? pathname : `${pathname}?${query}`, { scroll: false });
+  }
 
   function toggleSort(key: SortKey) {
     if (sortKey === key) {
@@ -186,61 +208,55 @@ export function CollectionTable({ entries }: CollectionTableProps) {
             onChange={(event) => setName(event.target.value)}
             className={tableSearchClassName}
           />
-          <SetFilter sets={setOptions} value={setCode} onChange={setSetCode} />
-          <div className="inline-flex h-9 items-center gap-2 rounded-xl border border-violet-400/30 bg-violet-950/35 px-3 text-sm font-medium">
-            <span className={showEuro ? "text-violet-200/40" : "text-violet-100"}>$</span>
-            <button
-              type="button"
-              role="switch"
-              aria-checked={showEuro}
-              aria-label="Show prices in euro"
-              onClick={() => setShowEuro((value) => !value)}
-              className={`relative h-5 w-9 rounded-full border border-violet-400/30 transition ${
-                showEuro ? "bg-violet-500/80" : "bg-black/40"
+          <SetFilter sets={setOptions} value={setCode} onChange={applySetCode} />
+          <span className={`text-sm font-medium ${showEuro ? "text-violet-200/40" : "text-violet-100"}`}>$</span>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={showEuro}
+            aria-label="Show prices in euro"
+            onClick={() => setShowEuro((value) => !value)}
+            className={`relative h-5 w-9 rounded-full border border-violet-400/30 transition ${
+              showEuro ? "bg-violet-500/80" : "bg-black/40"
+            }`}
+          >
+            <span
+              className={`absolute top-0.5 size-3.5 rounded-full bg-violet-100 transition ${
+                showEuro ? "left-4" : "left-0.5"
               }`}
-            >
-              <span
-                className={`absolute top-0.5 size-3.5 rounded-full bg-violet-100 transition ${
-                  showEuro ? "left-4" : "left-0.5"
-                }`}
+            />
+          </button>
+          <span className={`text-sm font-medium ${showEuro ? "text-violet-100" : "text-violet-200/40"}`}>€</span>
+          <span className="text-sm text-violet-200/70">Colors</span>
+          {COLOR_FILTERS.map((color) => (
+            <label key={color.code} className="inline-flex items-center gap-1 text-sm text-violet-100">
+              <input
+                type="checkbox"
+                checked={colors.includes(color.code)}
+                aria-label={color.label}
+                onChange={() => setColors((current) => toggleSelection(current, color.code))}
+                className="size-4 accent-violet-400"
               />
-            </button>
-            <span className={showEuro ? "text-violet-100" : "text-violet-200/40"}>€</span>
-          </div>
-          <div className="inline-flex min-h-9 flex-wrap items-center gap-2 rounded-xl border border-violet-400/30 bg-violet-950/35 px-3 py-1.5 text-sm text-violet-100">
-            <span className="text-violet-200/70">Colors</span>
-            {COLOR_FILTERS.map((color) => (
-              <label key={color.code} className="inline-flex items-center gap-1">
-                <input
-                  type="checkbox"
-                  checked={colors.includes(color.code)}
-                  aria-label={color.label}
-                  onChange={() => setColors((current) => toggleSelection(current, color.code))}
-                  className="size-4 accent-violet-400"
-                />
-                <ManaCost manaCost={`{${color.code}}`} className="" />
-              </label>
-            ))}
-          </div>
-          <div className="inline-flex min-h-9 flex-wrap items-center gap-3 rounded-xl border border-violet-400/30 bg-violet-950/35 px-3 py-1.5 text-sm text-violet-100">
-            <span className="text-violet-200/70">Rarity</span>
-            {rarityOptions.map((rarity) => (
-              <label key={rarity} className="inline-flex items-center gap-1.5">
-                <input
-                  type="checkbox"
-                  checked={rarities.includes(rarity)}
-                  onChange={() => setRarities((current) => toggleSelection(current, rarity))}
-                  className="size-4 accent-violet-400"
-                />
-                {rarity}
-              </label>
-            ))}
-          </div>
+              <ManaCost manaCost={`{${color.code}}`} className="" />
+            </label>
+          ))}
+          <span className="text-sm text-violet-200/70">Rarity</span>
+          {rarityOptions.map((rarity) => (
+            <label key={rarity} className="inline-flex items-center gap-1.5 text-sm text-violet-100">
+              <input
+                type="checkbox"
+                checked={rarities.includes(rarity)}
+                onChange={() => setRarities((current) => toggleSelection(current, rarity))}
+                className="size-4 accent-violet-400"
+              />
+              {rarity}
+            </label>
+          ))}
           <button
             type="button"
             onClick={() => {
               setName("");
-              setSetCode("");
+              applySetCode("");
               setColors([]);
               setRarities([]);
             }}

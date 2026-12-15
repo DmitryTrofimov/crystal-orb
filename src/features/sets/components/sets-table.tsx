@@ -1,6 +1,7 @@
 "use client";
 
 import { ChevronDown, ChevronUp } from "lucide-react";
+import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import {
   DataTable,
@@ -292,7 +293,14 @@ export function SetsTable({ sets }: SetsTableProps) {
       <tbody>
         {pageSets.map((set) => (
           <DataTableRow key={set.id}>
-            <DataTableCell>{set.name}</DataTableCell>
+            <DataTableCell>
+              <Link
+                href={`/collection?set=${encodeURIComponent(set.code.toLowerCase())}`}
+                className="transition hover:text-violet-100"
+              >
+                {set.name}
+              </Link>
+            </DataTableCell>
             <DataTableCell className="whitespace-nowrap">
               <SetCode code={set.code} />
             </DataTableCell>

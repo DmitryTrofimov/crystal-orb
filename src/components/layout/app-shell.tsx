@@ -9,7 +9,11 @@ export function AppShell({ children }: AppShellProps) {
     <div className="relative flex h-screen flex-col overflow-hidden bg-[#0a0614] text-white">
       <div
         aria-hidden
-        className="pointer-events-none fixed inset-0 bg-gradient-to-br from-[#0a0614]/25 via-transparent to-[#0a0614]/40"
+        className="pointer-events-none fixed inset-0 bg-[#0a0614] bg-[url('/images/app-background.jpg')] bg-cover bg-center bg-no-repeat"
+      />
+      <div
+        aria-hidden
+        className="pointer-events-none fixed inset-0 bg-gradient-to-br from-[#0a0614]/55 via-[#0a0614]/25 to-[#0a0614]/60"
       />
       <Header />
       <main className="relative z-10 flex min-h-0 min-w-0 flex-1 flex-col overflow-x-hidden overflow-y-auto [scrollbar-gutter:stable]">

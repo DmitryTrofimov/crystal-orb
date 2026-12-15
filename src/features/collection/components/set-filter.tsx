@@ -71,10 +71,10 @@ export function SetFilter({ sets, value, onChange }: SetFilterProps) {
         onClick={() => setOpen((current) => !current)}
         className="inline-flex h-9 min-w-28 items-center gap-2 rounded-xl border border-violet-400/30 bg-violet-950/35 pr-8 pl-3 text-sm text-violet-100 transition hover:bg-violet-900/40"
       >
-        {selected ? (
+        {selected || value !== "" ? (
           <>
-            <SetIcon code={selected.code} />
-            <span className="tracking-wide uppercase">{selected.code}</span>
+            <SetIcon code={selected?.code ?? value} />
+            <span className="tracking-wide uppercase">{selected?.code ?? value}</span>
           </>
         ) : (
           <span className="text-violet-200/70">All sets</span>
