@@ -3,7 +3,7 @@
 import { ChevronDown, ChevronUp } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import {
   DataTable,
   DataTableCell,
@@ -102,13 +102,8 @@ export function CollectionTable({ entries }: CollectionTableProps) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const setFromUrl = searchParams.get("set") ?? "";
+  const setCode = searchParams.get("set") ?? "";
   const [name, setName] = useState("");
-  const [setCode, setSetCode] = useState(setFromUrl);
-
-  useEffect(() => {
-    setSetCode(setFromUrl);
-  }, [setFromUrl]);
   const [colors, setColors] = useState<string[]>([]);
   const [rarities, setRarities] = useState<string[]>([]);
   const [showEuro, setShowEuro] = useState(false);
@@ -137,7 +132,6 @@ export function CollectionTable({ entries }: CollectionTableProps) {
   const pageCards = visibleCards.slice(tablePage.start, tablePage.start + TABLE_PAGE_SIZE);
 
   function applySetCode(code: string) {
-    setSetCode(code);
     const params = new URLSearchParams(searchParams.toString());
     if (code === "") {
       params.delete("set");
