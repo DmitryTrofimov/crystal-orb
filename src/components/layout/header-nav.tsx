@@ -1,11 +1,11 @@
 "use client";
 
+import { Suspense } from "react";
 import {
   BookOpen,
   DatabaseZap,
   Fullscreen,
   Layers,
-  LayoutDashboard,
   Settings,
   Sparkles,
   type LucideIcon,
@@ -14,7 +14,6 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 const headerNavItems: { label: string; href: string; icon: LucideIcon }[] = [
-  { label: "Dashboard", href: "/", icon: LayoutDashboard },
   { label: "Collection", href: "/collection", icon: BookOpen },
   { label: "Sets", href: "/sets", icon: DatabaseZap },
   { label: "Scan", href: "/scan", icon: Fullscreen },
@@ -24,7 +23,7 @@ const headerNavItems: { label: string; href: string; icon: LucideIcon }[] = [
 ];
 
 const navClassName =
-  "flex min-w-0 flex-1 items-center gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden";
+  "flex w-full min-w-0 items-center gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden";
 
 function isNavItemActive(pathname: string, href: string): boolean {
   if (href === "/") {
@@ -36,10 +35,10 @@ function isNavItemActive(pathname: string, href: string): boolean {
 
 function navLinkClassName(isActive: boolean): string {
   if (isActive) {
-    return "flex shrink-0 items-center gap-2 rounded-xl border border-violet-400/30 bg-violet-950/55 px-3 py-2 text-sm whitespace-nowrap text-white shadow-[0_0_24px_rgba(139,92,246,0.35),inset_0_0_20px_rgba(139,92,246,0.15)] transition-colors";
+    return "flex shrink-0 items-center gap-2 rounded-xl border border-violet-400/30 bg-violet-950/55 px-3 py-2 whitespace-nowrap text-white shadow-[0_0_24px_rgba(139,92,246,0.35),inset_0_0_20px_rgba(139,92,246,0.15)] transition-colors";
   }
 
-  return "flex shrink-0 items-center gap-2 rounded-xl border border-transparent px-3 py-2 text-sm whitespace-nowrap text-violet-100/65 transition-colors hover:border-white/5 hover:bg-black/25 hover:text-white";
+  return "flex shrink-0 items-center gap-2 rounded-xl border border-transparent px-3 py-2 whitespace-nowrap text-violet-100/65 transition-colors hover:border-white/5 hover:bg-black/25 hover:text-white";
 }
 
 function HeaderNavList({ pathname }: { pathname: string | null }) {
@@ -71,4 +70,14 @@ export function HeaderNavFallback() {
 
 export function HeaderNav() {
   return <HeaderNavList pathname={usePathname()} />;
+}
+
+export function HeaderNavSlot() {
+  return (
+    <div className="flex min-w-0 flex-1">
+      <Suspense fallback={<HeaderNavFallback />}>
+        <HeaderNav />
+      </Suspense>
+    </div>
+  );
 }

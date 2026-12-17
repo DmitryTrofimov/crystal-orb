@@ -1,4 +1,4 @@
-import { PageHeader } from "@/components/layout/page-header";
+import { PageTitle } from "@/components/layout/page-title";
 import { CollectionTable } from "@/features/collection/components/collection-table";
 import type { Collection } from "@/features/collection/types";
 
@@ -9,7 +9,7 @@ type CollectionViewProps = {
 export function CollectionView({ collection }: CollectionViewProps) {
   return (
     <>
-      <PageHeader
+      <PageTitle
         title="Collection"
         subtitle={`${collection.totalCopies} cards · ${collection.entries.length} unique`}
       />

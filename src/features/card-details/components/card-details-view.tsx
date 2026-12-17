@@ -1,7 +1,7 @@
 import NextImage from "next/image";
-import { PageHeader } from "@/components/layout/page-header";
-import { getSetIconUrl } from "@/lib/scryfall/assets";
+import { PageTitle } from "@/components/layout/page-title";
 import { CardDivider } from "@/components/ui/card-divider";
+import { SetIcon } from "@/components/ui/set-icon";
 import { GlassPanel } from "@/components/ui/glass-panel";
 import { CardFaceDetailBlock } from "@/features/card-details/components/card-face-detail-block";
 import { CardLegalities } from "@/features/card-details/components/card-legalities";
@@ -20,19 +20,15 @@ export function CardDetailsView({ card }: CardDetailsViewProps) {
 
   return (
     <>
-      <PageHeader
+      <PageTitle
         title={
           <>
             <span>
               {card.name} #{card.collectorNumber}
             </span>
             <span className="inline-flex items-center gap-2">
-              <NextImage
-                src={getSetIconUrl(card.setCode)}
-                alt=""
-                width={24}
-                height={24}
-                unoptimized
+              <SetIcon
+                code={card.setCode}
                 className="size-6 shrink-0 object-contain [filter:invert(55%)_sepia(60%)_saturate(600%)_hue-rotate(210deg)]"
               />
               {card.setName}

@@ -1,11 +1,11 @@
-import { PageHeader } from "@/components/layout/page-header";
+import { PageTitle } from "@/components/layout/page-title";
 import { GlassPanel } from "@/components/ui/glass-panel";
 import { ScanQueuePanel } from "@/features/scan/components/scan-queue-panel";
 
 export function ScanView() {
   return (
     <>
-      <PageHeader
+      <PageTitle
         title="Scan"
         subtitle="Review scanned cards before adding them to the collection database."
       />

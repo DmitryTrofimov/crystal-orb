@@ -1,3 +1,4 @@
+import { violetPillClassName } from "@/components/ui/violet-pill";
 import type { CardLegality, CardLegalityStatus } from "@/features/card-details/types";
 
 const FORMAT_LABELS: Record<string, string> = {
@@ -66,7 +67,7 @@ export function CardLegalities({ legalities }: CardLegalitiesProps) {
           {column.map((item) => (
             <li key={item.format} className="flex items-center gap-2 text-sm">
               <span
-                className={`inline-flex w-28 justify-center rounded-lg border border-violet-400/30 bg-violet-950/40 px-2 py-0.5 ${STATUS_CLASS[item.status]}`}
+                className={`inline-flex w-28 justify-center ${violetPillClassName} ${STATUS_CLASS[item.status]}`}
               >
                 {STATUS_LABELS[item.status]}
               </span>

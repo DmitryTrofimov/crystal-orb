@@ -1,23 +1,13 @@
 "use client";
 
 import { ChevronDown } from "lucide-react";
-import NextImage from "next/image";
 import { useEffect, useId, useRef, useState } from "react";
-import { getSetIconUrl } from "@/lib/scryfall/assets";
+import { SetIcon } from "@/components/ui/set-icon";
 
 export type CollectionSetOption = {
   code: string;
   name: string;
 };
-
-const setIconClassName =
-  "size-5 shrink-0 object-contain [filter:invert(55%)_sepia(60%)_saturate(600%)_hue-rotate(210deg)]";
-
-function SetIcon({ code }: { code: string }) {
-  return (
-    <NextImage src={getSetIconUrl(code)} alt="" width={20} height={20} unoptimized className={setIconClassName} />
-  );
-}
 
 type SetFilterProps = {
   sets: CollectionSetOption[];

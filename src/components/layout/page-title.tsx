@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-type PageHeaderProps = {
+type PageTitleProps = {
   title: ReactNode;
   subtitle?: string;
   titleClassName?: string;
@@ -8,13 +8,13 @@ type PageHeaderProps = {
 
 const defaultTitleClassName = "font-display text-3xl font-semibold text-white md:text-4xl";
 
-export function PageHeader({ title, subtitle, titleClassName }: PageHeaderProps) {
+export function PageTitle({ title, subtitle, titleClassName }: PageTitleProps) {
   return (
-    <header>
+    <div>
       <h1 className={`flex flex-wrap items-center gap-x-3 gap-y-1 ${titleClassName ?? defaultTitleClassName}`}>
         {title}
       </h1>
       {subtitle ? <p className="mt-1 text-sm text-white/55">{subtitle}</p> : null}
-    </header>
+    </div>
   );
 }

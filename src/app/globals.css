@@ -3,21 +3,29 @@
 :root {
   --background: #0a0a12;
   --foreground: #f4f4f5;
+  --font-helvetica: Helvetica, "Helvetica Neue", Arial, sans-serif;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: Helvetica, "Helvetica Neue", Arial, sans-serif;
-  --font-display: Helvetica, "Helvetica Neue", Arial, sans-serif;
+  --font-sans: var(--font-helvetica);
+  --font-display: var(--font-helvetica);
+}
+
+html {
+  font-family: var(--font-helvetica);
 }
 
 body {
   background: #0a0614;
   color: var(--foreground);
-  font-family: Helvetica, "Helvetica Neue", Arial, sans-serif;
+  font-family: inherit;
 }
 
-.font-display {
-  font-family: Helvetica, "Helvetica Neue", Arial, sans-serif;
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
 }

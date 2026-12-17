@@ -1,4 +1,4 @@
-import { PageHeader } from "@/components/layout/page-header";
+import { PageTitle } from "@/components/layout/page-title";
 import { SetsTable } from "@/features/sets/components/sets-table";
 import type { CatalogSet } from "@/features/sets/types";
 
@@ -9,7 +9,7 @@ type SetsViewProps = {
 export function SetsView({ sets }: SetsViewProps) {
   return (
     <>
-      <PageHeader title="Sets" subtitle={`${sets.length} releases`} />
+      <PageTitle title="Sets" subtitle={`${sets.length} releases`} />
       <SetsTable sets={sets} />
     </>
   );
