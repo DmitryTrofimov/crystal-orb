@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { resolveDisplayManaCost } from "@/features/card-details/lib/resolve-card-display";
+import { resolveDisplayManaCost } from "@/features/card-details/lib/card-display";
 import type { Collection, CollectionEntry } from "@/features/collection/types";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { parseManaCostSymbols } from "@/lib/scryfall/assets";

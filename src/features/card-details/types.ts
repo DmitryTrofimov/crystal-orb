@@ -1,3 +1,8 @@
+export type FaceStatDisplay = {
+  label: "Loyalty" | "Defense" | null;
+  value: string;
+};
+
 export type CardFace = {
   faceIndex: number;
   name: string;
@@ -5,7 +10,8 @@ export type CardFace = {
   typeLine: string;
   oracleText: string;
   flavorText: string;
-  faceStat: string | null;
+  faceStat: FaceStatDisplay | null;
+  imageUrl: string | null;
 };
 
 export type CardLegalityStatus = "legal" | "not_legal" | "restricted" | "banned";
@@ -20,12 +26,15 @@ export type CardDetail = {
   displayName: string;
   collectorNumber: string;
   rarity: string;
+  lang: string;
+  finishes: string;
   manaCost: string;
   typeLine: string;
   oracleText: string;
   flavorText: string;
-  powerToughness: string | null;
+  faceStat: FaceStatDisplay | null;
   imageUrl: string | null;
+  artist: string;
   setCode: string;
   setName: string;
   faces: CardFace[];

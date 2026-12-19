@@ -1,3 +1,4 @@
+import type { FaceStatDisplay } from "@/features/card-details/types";
 import { singleDash } from "@/lib/text";
 
 type IndexedFace = {
@@ -52,6 +53,10 @@ export function resolveImageUrl(
   return nonEmpty(cardCrop) ?? nonEmpty(frontFace(faces)?.crop ?? null);
 }
 
+export function faceCropUrl(crop: string | null | undefined): string | null {
+  return nonEmpty(crop);
+}
+
 export function resolveDisplayName(
   cardName: string,
   faces: (IndexedFace & { name: string })[]
@@ -87,6 +92,13 @@ export function resolveDisplayFlavorText(
   return resolveFaceText(cardFlavorText, faces, (face) => face?.flavor_text, true);
 }
 
+export function resolveDisplayArtist(
+  cardArtist: string | null,
+  faces: (IndexedFace & { artist: string | null })[]
+): string {
+  return singleDash(resolveFrontFaceField(cardArtist, faces, (face) => face?.artist));
+}
+
 function formatPowerToughness(
   power: string | null | undefined,
   toughness: string | null | undefined
@@ -110,18 +122,25 @@ function formatPowerToughness(
 }
 
 /** Planeswalker loyalty, creature P/T, or battle defense. */
-export function formatFaceStat(
+export function formatFaceStatDisplay(
   typeLine: string,
   power: string | null | undefined,
   toughness: string | null | undefined,
   defense: string | null | undefined,
   loyalty: string | null | undefined
-): string | null {
+): FaceStatDisplay | null {
   if (isPlaneswalkerTypeLine(singleDash(typeLine.trim()))) {
-    return nonEmpty(loyalty);
+    const value = nonEmpty(loyalty);
+    return value ? { label: "Loyalty", value } : null;
   }
 
-  return formatPowerToughness(power, toughness) ?? nonEmpty(defense);
+  const powerToughness = formatPowerToughness(power, toughness);
+  if (powerToughness) {
+    return { label: null, value: powerToughness };
+  }
+
+  const defenseValue = nonEmpty(defense);
+  return defenseValue ? { label: "Defense", value: defenseValue } : null;
 }
 
 type StatFace = IndexedFace & {
@@ -133,15 +152,15 @@ type StatFace = IndexedFace & {
 };
 
 /** Front-face stat: planeswalker loyalty, creature P/T, or battle defense. */
-export function resolveDisplayStat(
+export function resolveFaceStatDisplay(
   cardTypeLine: string | null,
   cardPower: string | null,
   cardToughness: string | null,
   cardLoyalty: string | null,
   cardDefense: string | null,
   faces: StatFace[]
-): string | null {
-  return formatFaceStat(
+): FaceStatDisplay | null {
+  return formatFaceStatDisplay(
     resolveDisplayTypeLine(cardTypeLine, faces),
     nonEmpty(resolveFrontFaceField(cardPower, faces, (face) => face?.power)),
     nonEmpty(resolveFrontFaceField(cardToughness, faces, (face) => face?.toughness)),

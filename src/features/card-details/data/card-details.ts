@@ -1,17 +1,19 @@
 import { z } from "zod";
 import {
-  formatFaceStat,
+  formatFaceStatDisplay,
+  resolveDisplayArtist,
   resolveDisplayFlavorText,
   resolveDisplayManaCost,
   resolveDisplayName,
   resolveDisplayOracleText,
-  resolveDisplayStat,
+  resolveFaceStatDisplay,
   resolveDisplayTypeLine,
+  faceCropUrl,
   resolveImageUrl,
-} from "@/features/card-details/lib/resolve-card-display";
+} from "@/features/card-details/lib/card-display";
 import type { CardDetail, CardFace, CardLegality } from "@/features/card-details/types";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-import { capitalize, singleDash } from "@/lib/text";
+import { capitalize, formatCardLanguage, singleDash } from "@/lib/text";
 
 const cardFaceRowSchema = z.object({
   face_index: z.number().int(),
@@ -25,6 +27,7 @@ const cardFaceRowSchema = z.object({
   loyalty: z.string().nullable(),
   defense: z.string().nullable(),
   crop: z.string().nullable(),
+  artist: z.string().nullable(),
 });
 
 const FORMAT_ORDER = [
@@ -64,7 +67,10 @@ const cardRowSchema = z.object({
   loyalty: z.string().nullable(),
   defense: z.string().nullable(),
   rarity: z.string(),
+  lang: z.string(),
+  finishes: z.array(z.string()),
   crop: z.string().nullable(),
+  artist: z.string().nullable(),
   sets: z.object({
     code: z.string(),
     name: z.string(),
@@ -91,13 +97,14 @@ function mapFaces(card: z.infer<typeof cardRowSchema>): CardFace[] {
       typeLine: singleDash(face.type_line ?? ""),
       oracleText: singleDash(face.oracle_text ?? ""),
       flavorText: singleDash(face.flavor_text ?? ""),
-      faceStat: formatFaceStat(
+      faceStat: formatFaceStatDisplay(
         face.type_line ?? "",
         face.power,
         face.toughness,
         face.defense,
         face.loyalty
       ),
+      imageUrl: faceCropUrl(face.crop),
     }));
 }
 
@@ -128,9 +135,12 @@ export async function cardDetails(
         loyalty,
         defense,
         rarity,
+        lang,
+        finishes,
         crop,
+        artist,
         sets!inner(code, name),
-        card_faces(face_index, name, mana_cost, type_line, oracle_text, flavor_text, power, toughness, loyalty, defense, crop)
+        card_faces(face_index, name, mana_cost, type_line, oracle_text, flavor_text, power, toughness, loyalty, defense, crop, artist)
       `
     )
     .eq("collector_number", normalizedNumber)
@@ -164,11 +174,14 @@ export async function cardDetails(
     displayName: resolveDisplayName(card.name, card.card_faces),
     collectorNumber: card.collector_number,
     rarity: capitalize(card.rarity),
+    lang: formatCardLanguage(card.lang),
+    finishes:
+      card.finishes.length > 0 ? card.finishes.map((finish) => capitalize(finish)).join("/") : "-",
     manaCost: resolveDisplayManaCost(card.mana_cost, card.card_faces),
     typeLine: resolveDisplayTypeLine(card.type_line, card.card_faces),
     oracleText: resolveDisplayOracleText(card.oracle_text, card.card_faces),
     flavorText: resolveDisplayFlavorText(card.flavor_text, card.card_faces),
-    powerToughness: resolveDisplayStat(
+    faceStat: resolveFaceStatDisplay(
       card.type_line,
       card.power,
       card.toughness,
@@ -177,6 +190,7 @@ export async function cardDetails(
       card.card_faces
     ),
     imageUrl: resolveImageUrl(card.crop, card.card_faces),
+    artist: resolveDisplayArtist(card.artist, card.card_faces),
     setCode: card.sets.code,
     setName: card.sets.name,
     faces,

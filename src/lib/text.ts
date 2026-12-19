@@ -10,3 +10,34 @@ export function capitalize(value: string): string {
 
   return value.charAt(0).toUpperCase() + value.slice(1);
 }
+
+/** Scryfall `lang` on printings (ISO 639-1 plus zhs, zht, etc.). */
+const CARD_LANGUAGE_LABELS: Record<string, string> = {
+  en: "English",
+  es: "Spanish",
+  fr: "French",
+  de: "German",
+  it: "Italian",
+  pt: "Portuguese",
+  ja: "Japanese",
+  ko: "Korean",
+  ru: "Russian",
+  zhs: "Simplified Chinese",
+  zht: "Traditional Chinese",
+  he: "Hebrew",
+  la: "Latin",
+  grc: "Ancient Greek",
+  ar: "Arabic",
+  sa: "Sanskrit",
+  ph: "Phyrexian",
+  qya: "Quenya",
+};
+
+export function formatCardLanguage(lang: string): string {
+  const code = lang.trim().toLowerCase();
+  if (code.length === 0) {
+    return "-";
+  }
+
+  return CARD_LANGUAGE_LABELS[code] ?? capitalize(code);
+}

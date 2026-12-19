@@ -2,6 +2,8 @@ import { CardDivider } from "@/components/ui/card-divider";
 import { ManaCost } from "@/components/ui/mana-cost";
 import { OracleText } from "@/components/ui/oracle-text";
 
+const flavorTextClassName = "mt-3 text-sm italic leading-relaxed whitespace-pre-wrap text-white/70";
+
 type CardFaceDetailBlockProps = {
   name: string;
   manaCost: string;
@@ -47,11 +49,7 @@ export function CardFaceDetailBlock({
         </>
       ) : null}
       {oracleText ? <OracleText text={oracleText} /> : null}
-      {flavorText ? (
-        <p className="mt-3 text-sm italic leading-relaxed whitespace-pre-wrap text-white/70">
-          {flavorText}
-        </p>
-      ) : null}
+      {flavorText ? <p className={flavorTextClassName}>{flavorText}</p> : null}
       {trailingDivider && (oracleText || flavorText) ? <CardDivider /> : null}
     </div>
   );
