@@ -11,7 +11,8 @@ import {
   faceCropUrl,
   resolveImageUrl,
 } from "@/features/card-details/lib/card-display";
-import type { CardDetail, CardFace, CardLegality } from "@/features/card-details/types";
+import { cardDetailsPath } from "@/features/card-details/lib/card-details-path";
+import type { CardDetail, CardFace, CardLegality, RelatedCardPart } from "@/features/card-details/types";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { capitalize, formatCardLanguage, singleDash } from "@/lib/text";
 
@@ -54,7 +55,25 @@ const legalityRowSchema = z.object({
   status: legalityStatusSchema,
 });
 
+const cardPartRowSchema = z.object({
+  part_index: z.number().int(),
+  related_card_id: z.uuid(),
+  component: z.string(),
+  name: z.string(),
+  type_line: z.string(),
+});
+
+const relatedCardRowSchema = z.object({
+  id: z.uuid(),
+  name: z.string(),
+  collector_number: z.string(),
+  sets: z.object({
+    code: z.string(),
+  }),
+});
+
 const cardRowSchema = z.object({
+  id: z.uuid(),
   oracle_id: z.uuid(),
   name: z.string(),
   collector_number: z.string(),
@@ -123,6 +142,7 @@ export async function cardDetails(
     .from("cards")
     .select(
       `
+        id,
         oracle_id,
         name,
         collector_number,
@@ -168,6 +188,7 @@ export async function cardDetails(
   }
 
   const legalities = mapLegalities(z.array(legalityRowSchema).parse(legalityData ?? []));
+  const relatedParts = await loadRelatedParts(supabase, card.id, card.name);
 
   return {
     name: card.name,
@@ -195,5 +216,83 @@ export async function cardDetails(
     setName: card.sets.name,
     faces,
     legalities,
+    relatedParts,
   };
+}
+
+async function loadRelatedParts(
+  supabase: ReturnType<typeof createSupabaseServerClient>,
+  cardId: string,
+  cardName: string
+): Promise<RelatedCardPart[]> {
+  const { data, error } = await supabase
+    .from("card_parts")
+    .select("part_index, related_card_id, component, name, type_line")
+    .eq("card_id", cardId)
+    .order("part_index");
+
+  if (error) {
+    throw new Error(`Failed to load related cards: ${error.message}`);
+  }
+
+  const parts = z
+    .array(cardPartRowSchema)
+    .parse(data ?? [])
+    .filter((part) => part.related_card_id !== cardId && part.name !== cardName);
+
+  if (parts.length === 0) {
+    return [];
+  }
+
+  const relatedIds = [...new Set(parts.map((part) => part.related_card_id))];
+  const relatedNames = [...new Set(parts.map((part) => part.name))];
+  const relatedSelect = "id, name, collector_number, sets!inner(code)";
+  const [{ data: relatedByIdData, error: relatedByIdError }, { data: relatedByNameData, error: relatedByNameError }] =
+    await Promise.all([
+      supabase.from("cards").select(relatedSelect).in("id", relatedIds).eq("lang", "en"),
+      supabase.from("cards").select(relatedSelect).in("name", relatedNames).eq("lang", "en"),
+    ]);
+
+  if (relatedByIdError) {
+    throw new Error(`Failed to load related card printings: ${relatedByIdError.message}`);
+  }
+
+  if (relatedByNameError) {
+    throw new Error(`Failed to load related card printings: ${relatedByNameError.message}`);
+  }
+
+  const relatedById = new Map(
+    z.array(relatedCardRowSchema).parse(relatedByIdData ?? []).map((row) => [row.id, row])
+  );
+  const relatedByName = new Map<string, z.infer<typeof relatedCardRowSchema>[]>();
+  for (const row of z.array(relatedCardRowSchema).parse(relatedByNameData ?? [])) {
+    const matches = relatedByName.get(row.name) ?? [];
+    matches.push(row);
+    relatedByName.set(row.name, matches);
+  }
+
+  return parts.map((part) => {
+    const related = resolveRelatedPrinting(part, relatedById, relatedByName);
+    return {
+      relatedCardId: part.related_card_id,
+      component: part.component,
+      name: singleDash(part.name),
+      typeLine: singleDash(part.type_line),
+      href: related ? cardDetailsPath(related.sets.code, related.collector_number) : null,
+    };
+  });
+}
+
+function resolveRelatedPrinting(
+  part: z.infer<typeof cardPartRowSchema>,
+  relatedById: Map<string, z.infer<typeof relatedCardRowSchema>>,
+  relatedByName: Map<string, z.infer<typeof relatedCardRowSchema>[]>
+): z.infer<typeof relatedCardRowSchema> | null {
+  const byId = relatedById.get(part.related_card_id);
+  if (byId) {
+    return byId;
+  }
+
+  const byName = relatedByName.get(part.name) ?? [];
+  return byName.length === 1 ? byName[0] : null;
 }

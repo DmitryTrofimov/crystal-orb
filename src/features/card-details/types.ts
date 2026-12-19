@@ -21,6 +21,14 @@ export type CardLegality = {
   status: CardLegalityStatus;
 };
 
+export type RelatedCardPart = {
+  relatedCardId: string;
+  component: string;
+  name: string;
+  typeLine: string;
+  href: string | null;
+};
+
 export type CardDetail = {
   name: string;
   displayName: string;
@@ -39,4 +47,5 @@ export type CardDetail = {
   setName: string;
   faces: CardFace[];
   legalities: CardLegality[];
+  relatedParts: RelatedCardPart[];
 };

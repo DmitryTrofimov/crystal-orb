@@ -4,6 +4,7 @@ import { GlassPanel } from "@/components/ui/glass-panel";
 import { CardIllustration } from "@/features/card-details/components/card-illustration";
 import { CardFaceDetailBlock } from "@/features/card-details/components/card-face-detail-block";
 import { CardLegalities } from "@/features/card-details/components/card-legalities";
+import { CardRelatedParts } from "@/features/card-details/components/card-related-parts";
 import type { CardDetail, FaceStatDisplay } from "@/features/card-details/types";
 
 const faceStatClassName = "font-display text-base text-white";
@@ -105,6 +106,11 @@ export function CardDetailsView({ card }: CardDetailsViewProps) {
           <div className="mt-3">
             <CardLegalities legalities={card.legalities} />
           </div>
+          {card.relatedParts.length > 0 ? (
+            <div className="mt-3">
+              <CardRelatedParts parts={card.relatedParts} />
+            </div>
+          ) : null}
         </GlassPanel>
       </div>
     </div>
