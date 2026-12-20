@@ -1,7 +1,6 @@
 "use client";
 
-import { useParams, usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useLayoutEffect, useState } from "react";
 import { CardDivider } from "@/components/ui/card-divider";
 import { violetPillClassName } from "@/components/ui/violet-pill";
 import type { CardLegality, CardLegalityStatus } from "@/features/card-details/types";
@@ -72,15 +71,13 @@ function LegalityPill({ item }: { item: CardLegality }) {
 }
 
 export function CardLegalities({ legalities }: CardLegalitiesProps) {
-  const pathname = usePathname();
-  const params = useParams();
-  const setCode = typeof params.setCode === "string" ? params.setCode : "";
-  const cardNumber = typeof params.cardNumber === "string" ? params.cardNumber : "";
   const [showAll, setShowAll] = useState(false);
 
-  useEffect(() => {
-    setShowAll(false);
-  }, [pathname, setCode, cardNumber]);
+  useLayoutEffect(() => {
+    return () => {
+      setShowAll(false);
+    };
+  }, []);
 
   if (legalities.length === 0) {
     return <p className="text-sm text-violet-200/70">-</p>;
