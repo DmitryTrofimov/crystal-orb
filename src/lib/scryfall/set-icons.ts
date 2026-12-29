@@ -12,12 +12,11 @@ const setsResponseSchema = z.object({
 
 let iconMapPromise: Promise<ReadonlyMap<string, string>> | null = null;
 
-export function loadSetIconMap(signal?: AbortSignal): Promise<ReadonlyMap<string, string>> {
+export function loadSetIconMap(): Promise<ReadonlyMap<string, string>> {
   if (!iconMapPromise) {
     iconMapPromise = (async () => {
       const response = await fetch("https://api.scryfall.com/sets", {
         headers: SCRYFALL_HEADERS,
-        signal,
       });
       if (!response.ok) {
         throw new Error(`Scryfall sets failed (${response.status})`);
@@ -25,7 +24,10 @@ export function loadSetIconMap(signal?: AbortSignal): Promise<ReadonlyMap<string
 
       const parsed = setsResponseSchema.parse(await response.json());
       return new Map(parsed.data.map((set) => [set.code.toLowerCase(), set.icon_svg_uri]));
-    })();
+    })().catch((error: unknown) => {
+      iconMapPromise = null;
+      throw error;
+    });
   }
 
   return iconMapPromise;

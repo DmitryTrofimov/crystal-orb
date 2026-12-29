@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown, ChevronUp } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import {
@@ -9,14 +9,15 @@ import {
   DataTableHead,
   DataTableHeader,
   DataTableRow,
+  DataTableSortHeader,
   tableButtonClassName,
-  tableSearchClassName,
+  tableSearchFlexibleClassName,
   tableSelectClassName,
 } from "@/components/ui/data-table";
 import { SetCode } from "@/components/ui/set-code";
 import { TABLE_PAGE_SIZE, TablePagination, useTablePage } from "@/components/ui/table-pagination";
 import type { CatalogSet } from "@/features/sets/types";
-import { capitalize } from "@/lib/text";
+import { formatSnakeLabel } from "@/lib/text";
 
 type SortKey = keyof Pick<CatalogSet, "name" | "releasedAt">;
 type SortDir = "asc" | "desc";
@@ -56,6 +57,12 @@ type SetsTableProps = {
 };
 
 const RELEASE_MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"] as const;
+const SET_NAME_MAX_LENGTH = 55;
+const SET_NAME_COLUMN_CLASS = "min-w-[calc(55ch+2rem)]";
+
+function truncateSetName(name: string): string {
+  return name.length <= SET_NAME_MAX_LENGTH ? name : name.slice(0, SET_NAME_MAX_LENGTH);
+}
 
 function releaseYear(value: string | null): number | null {
   const match = /^(\d{4})/.exec(value ?? "");
@@ -167,43 +174,6 @@ export function SetsTable({ sets }: SetsTableProps) {
     setYearTo(null);
   }
 
-  function sortChevrons(key: SortKey) {
-    const active = sortKey === key;
-
-    return (
-      <span className="inline-flex flex-col -space-y-1.5" aria-hidden>
-        <ChevronUp
-          className={`size-3.5 ${active && sortDir === "asc" ? "text-violet-100" : "text-violet-200/35"}`}
-          strokeWidth={2.25}
-        />
-        <ChevronDown
-          className={`size-3.5 ${active && sortDir === "desc" ? "text-violet-100" : "text-violet-200/35"}`}
-          strokeWidth={2.25}
-        />
-      </span>
-    );
-  }
-
-  function sortableHeader(label: string, key: SortKey) {
-    const isActive = sortKey === key;
-
-    return (
-      <th
-        className="px-4 py-3 font-medium"
-        aria-sort={isActive ? (sortDir === "asc" ? "ascending" : "descending") : "none"}
-      >
-        <button
-          type="button"
-          onClick={() => toggleSort(key)}
-          className="inline-flex items-center gap-1.5 text-left transition-colors hover:text-violet-100"
-        >
-          {label}
-          {sortChevrons(key)}
-        </button>
-      </th>
-    );
-  }
-
   return (
     <DataTable
       toolbar={
@@ -213,7 +183,7 @@ export function SetsTable({ sets }: SetsTableProps) {
             value={name}
             placeholder="Search by name or code"
             onChange={(event) => setName(event.target.value)}
-            className={tableSearchClassName}
+            className={tableSearchFlexibleClassName}
           />
           {activeYearFrom !== null && activeYearTo !== null ? (
             <>
@@ -263,7 +233,7 @@ export function SetsTable({ sets }: SetsTableProps) {
             <option value="">All</option>
             {setTypes.map((type) => (
               <option key={type} value={type}>
-                {capitalize(type)}
+                {formatSnakeLabel(type)}
               </option>
             ))}
           </FilterSelect>
@@ -275,6 +245,8 @@ export function SetsTable({ sets }: SetsTableProps) {
       pagination={
         <TablePagination page={tablePage.page} pageCount={tablePage.pageCount} onPageChange={tablePage.setPage} />
       }
+      tableClassName="w-max min-w-0 table-auto"
+      fitContent
     >
       <colgroup>
         <col />
@@ -284,28 +256,42 @@ export function SetsTable({ sets }: SetsTableProps) {
         <col className="w-28" />
       </colgroup>
       <DataTableHead>
-        {sortableHeader("Name", "name")}
+        <DataTableSortHeader
+          label="Name"
+          sortKey="name"
+          activeKey={sortKey}
+          sortDir={sortDir}
+          onSort={toggleSort}
+          className={SET_NAME_COLUMN_CLASS}
+        />
         <DataTableHeader>Code</DataTableHeader>
-        {sortableHeader("Release", "releasedAt")}
+        <DataTableSortHeader
+          label="Release"
+          sortKey="releasedAt"
+          activeKey={sortKey}
+          sortDir={sortDir}
+          onSort={toggleSort}
+        />
         <DataTableHeader>Set Type</DataTableHeader>
         <DataTableHeader>Card Count</DataTableHeader>
       </DataTableHead>
       <tbody>
         {pageSets.map((set) => (
           <DataTableRow key={set.id}>
-            <DataTableCell>
+            <DataTableCell className={`whitespace-nowrap ${SET_NAME_COLUMN_CLASS}`}>
               <Link
                 href={`/collection?set=${encodeURIComponent(set.code.toLowerCase())}`}
                 className="transition hover:text-violet-100"
+                title={set.name}
               >
-                {set.name}
+                {truncateSetName(set.name)}
               </Link>
             </DataTableCell>
             <DataTableCell className="whitespace-nowrap">
               <SetCode code={set.code} />
             </DataTableCell>
             <DataTableCell className="whitespace-nowrap">{formatReleaseDate(set.releasedAt)}</DataTableCell>
-            <DataTableCell className="whitespace-nowrap">{capitalize(set.setType)}</DataTableCell>
+            <DataTableCell className="whitespace-nowrap">{formatSnakeLabel(set.setType)}</DataTableCell>
             <DataTableCell className="whitespace-nowrap">{set.cardCount}</DataTableCell>
           </DataTableRow>
         ))}

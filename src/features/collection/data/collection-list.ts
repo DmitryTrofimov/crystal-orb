@@ -1,9 +1,9 @@
 import { z } from "zod";
 import { resolveDisplayManaCost } from "@/features/card-details/lib/card-display";
-import type { Collection, CollectionEntry } from "@/features/collection/types";
+import type { CollectionEntry } from "@/features/collection/types";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { parseManaCostSymbols } from "@/lib/scryfall/assets";
-import { capitalize } from "@/lib/text";
+import { capitalize, singleDash } from "@/lib/text";
 
 const CARD_COLORS = new Set(["W", "U", "B", "R", "G"]);
 
@@ -67,7 +67,7 @@ function resolveCardColors(cardColors: string[], faceColors: string[][], manaCos
   return colorsFromManaCost(manaCost);
 }
 
-export async function collectionList(): Promise<Collection> {
+export async function collectionList(): Promise<CollectionEntry[]> {
   const supabase = createSupabaseServerClient();
   const { data, error } = await supabase
     .from("collection_cards")
@@ -92,7 +92,7 @@ export async function collectionList(): Promise<Collection> {
     const manaCost = resolveDisplayManaCost(copy.cards.mana_cost, copy.cards.card_faces);
     entries.set(copy.card_id, {
       cardId: copy.card_id,
-      name: copy.cards.name,
+      name: singleDash(copy.cards.name),
       collectorNumber: copy.cards.collector_number,
       manaCost,
       colors: resolveCardColors(
@@ -106,13 +106,10 @@ export async function collectionList(): Promise<Collection> {
       eur: priceOrNull(copy.cards.card_prices?.eur),
       eurFoil: priceOrNull(copy.cards.card_prices?.eur_foil),
       setCode: copy.cards.sets.code,
-      setName: copy.cards.sets.name,
+      setName: singleDash(copy.cards.sets.name),
       rarity: capitalize(copy.cards.rarity),
     });
   }
 
-  return {
-    entries: [...entries.values()].sort((a, b) => a.name.localeCompare(b.name)),
-    totalCopies: copies.length,
-  };
+  return [...entries.values()].sort((a, b) => a.name.localeCompare(b.name));
 }

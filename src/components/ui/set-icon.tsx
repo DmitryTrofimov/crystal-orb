@@ -18,11 +18,15 @@ export function SetIcon({ code, className = defaultClassName }: SetIconProps) {
   useEffect(() => {
     let cancelled = false;
 
-    void loadSetIconMap().then((iconMap) => {
-      if (!cancelled) {
-        setSrc(resolveSetIconUrl(code, iconMap));
-      }
-    });
+    void loadSetIconMap()
+      .then((iconMap) => {
+        if (!cancelled) {
+          setSrc(resolveSetIconUrl(code, iconMap));
+        }
+      })
+      .catch(() => {
+        // Keep the CDN fallback URL when the catalog request fails.
+      });
 
     return () => {
       cancelled = true;

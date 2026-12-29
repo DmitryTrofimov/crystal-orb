@@ -1,3 +1,5 @@
+# Crystal Orb
+
 <p align="center">
   <img src="public/images/crystal-orb-logo.png" alt="CrystalOrb logo" width="280" style="display: block; margin-left: auto; margin-right: auto;" />
 </p>

@@ -1,5 +1,3 @@
-"use client";
-
 import NextImage from "next/image";
 import { getManaSymbolUrl } from "@/lib/scryfall/assets";
 import { singleDash } from "@/lib/text";

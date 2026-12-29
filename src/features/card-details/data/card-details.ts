@@ -111,7 +111,7 @@ function mapFaces(card: z.infer<typeof cardRowSchema>): CardFace[] {
     .toSorted((a, b) => a.face_index - b.face_index)
     .map((face) => ({
       faceIndex: face.face_index,
-      name: face.name,
+      name: singleDash(face.name),
       manaCost: face.mana_cost ?? "",
       typeLine: singleDash(face.type_line ?? ""),
       oracleText: singleDash(face.oracle_text ?? ""),
@@ -191,8 +191,8 @@ export async function cardDetails(
   const relatedParts = await loadRelatedParts(supabase, card.id, card.name);
 
   return {
-    name: card.name,
-    displayName: resolveDisplayName(card.name, card.card_faces),
+    name: singleDash(card.name),
+    displayName: resolveDisplayName(singleDash(card.name), card.card_faces),
     collectorNumber: card.collector_number,
     rarity: capitalize(card.rarity),
     lang: formatCardLanguage(card.lang),
@@ -213,7 +213,7 @@ export async function cardDetails(
     imageUrl: resolveImageUrl(card.crop, card.card_faces),
     artist: resolveDisplayArtist(card.artist, card.card_faces),
     setCode: card.sets.code,
-    setName: card.sets.name,
+    setName: singleDash(card.sets.name),
     faces,
     legalities,
     relatedParts,

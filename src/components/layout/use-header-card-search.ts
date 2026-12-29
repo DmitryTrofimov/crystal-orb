@@ -1,10 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { searchScryfallCards, type ScryfallCardSuggestion } from "@/lib/scryfall/search";
+import {
+  searchScryfallCards,
+  type ScryfallCardSuggestion,
+} from "@/lib/scryfall/search";
 
 const DEBOUNCE_MS = 250;
-export const HEADER_SEARCH_MIN_QUERY_LENGTH = 2;
+const HEADER_SEARCH_MIN_QUERY_LENGTH = 2;
 
 export function useHeaderCardSearch() {
   const rootRef = useRef<HTMLDivElement>(null);
@@ -16,7 +19,8 @@ export function useHeaderCardSearch() {
   const [activeIndex, setActiveIndex] = useState(-1);
 
   const trimmedQuery = query.trim();
-  const showDropdown = !dismissed && trimmedQuery.length >= HEADER_SEARCH_MIN_QUERY_LENGTH;
+  const showDropdown =
+    !dismissed && trimmedQuery.length >= HEADER_SEARCH_MIN_QUERY_LENGTH;
 
   useEffect(() => {
     if (trimmedQuery.length < HEADER_SEARCH_MIN_QUERY_LENGTH) {
@@ -108,7 +112,9 @@ export function useHeaderCardSearch() {
     });
   }
 
-  function selectActiveSuggestion(onSelect: (suggestion: ScryfallCardSuggestion) => void) {
+  function selectActiveSuggestion(
+    onSelect: (suggestion: ScryfallCardSuggestion) => void,
+  ) {
     const selected = activeIndex >= 0 ? suggestions[activeIndex] : undefined;
     if (selected) {
       onSelect(selected);

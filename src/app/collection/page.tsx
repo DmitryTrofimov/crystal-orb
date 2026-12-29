@@ -3,9 +3,9 @@ import { CollectionView } from "@/features/collection/components/collection-view
 import { collectionList } from "@/features/collection/data/collection-list";
 
 async function CollectionContent() {
-  const collection = await collectionList();
+  const entries = await collectionList();
 
-  return <CollectionView collection={collection} />;
+  return <CollectionView entries={entries} />;
 }
 
 export default function CollectionPage() {

@@ -1,10 +1,10 @@
 import { CollectionTable } from "@/features/collection/components/collection-table";
-import type { Collection } from "@/features/collection/types";
+import type { CollectionEntry } from "@/features/collection/types";
 
 type CollectionViewProps = {
-  collection: Collection;
+  entries: CollectionEntry[];
 };
 
-export function CollectionView({ collection }: CollectionViewProps) {
-  return <CollectionTable entries={collection.entries} />;
+export function CollectionView({ entries }: CollectionViewProps) {
+  return <CollectionTable entries={entries} />;
 }

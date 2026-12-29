@@ -43,10 +43,14 @@ function navLinkClassName(isActive: boolean): string {
 
 function HeaderNavList({ pathname }: { pathname: string | null }) {
   return (
-    <nav className={navClassName} aria-hidden={pathname === null ? true : undefined}>
+    <nav
+      className={navClassName}
+      aria-hidden={pathname === null ? true : undefined}
+    >
       {headerNavItems.map((item) => {
         const Icon = item.icon;
-        const isActive = pathname !== null && isNavItemActive(pathname, item.href);
+        const isActive =
+          pathname !== null && isNavItemActive(pathname, item.href);
 
         return (
           <Link
@@ -64,11 +68,11 @@ function HeaderNavList({ pathname }: { pathname: string | null }) {
   );
 }
 
-export function HeaderNavFallback() {
+function HeaderNavFallback() {
   return <HeaderNavList pathname={null} />;
 }
 
-export function HeaderNav() {
+function HeaderNav() {
   return <HeaderNavList pathname={usePathname()} />;
 }
 

@@ -64,40 +64,42 @@ export function TablePagination({ page, pageCount, onPageChange }: TablePaginati
   const items = pageItems(page, pageCount);
 
   return (
-    <nav
-      aria-label="Table pages"
-      className="inline-flex w-fit self-start overflow-hidden rounded-lg border border-violet-400/25"
-    >
-      {page > 1 ? (
-        <PaginationButton label="Previous page" onClick={() => onPageChange(page - 1)}>
-          <ChevronLeft className="size-4" strokeWidth={2.25} />
-        </PaginationButton>
-      ) : null}
-      {items.map((item, index) =>
-        item === "gap" ? (
-          <span
-            key={`gap-${index}`}
-            className="inline-flex h-9 min-w-9 items-center justify-center border-l border-violet-400/25 bg-violet-950/45 px-2 text-sm text-violet-200/50"
-          >
-            ...
-          </span>
-        ) : (
-          <PaginationButton
-            key={item}
-            current={item === page}
-            label={`Page ${item}`}
-            onClick={() => onPageChange(item)}
-          >
-            {item}
+    <div className="flex justify-center">
+      <nav
+        aria-label="Table pages"
+        className="inline-flex w-fit overflow-hidden rounded-lg border border-violet-400/25"
+      >
+        {page > 1 ? (
+          <PaginationButton label="Previous page" onClick={() => onPageChange(page - 1)}>
+            <ChevronLeft className="size-4" strokeWidth={2.25} />
           </PaginationButton>
-        ),
-      )}
-      {page < pageCount ? (
-        <PaginationButton label="Next page" onClick={() => onPageChange(page + 1)}>
-          <ChevronRight className="size-4" strokeWidth={2.25} />
-        </PaginationButton>
-      ) : null}
-    </nav>
+        ) : null}
+        {items.map((item, index) =>
+          item === "gap" ? (
+            <span
+              key={`gap-${index}`}
+              className="inline-flex h-9 min-w-9 items-center justify-center border-l border-violet-400/25 bg-violet-950/45 px-2 text-sm text-violet-200/50"
+            >
+              ...
+            </span>
+          ) : (
+            <PaginationButton
+              key={item}
+              current={item === page}
+              label={`Page ${item}`}
+              onClick={() => onPageChange(item)}
+            >
+              {item}
+            </PaginationButton>
+          ),
+        )}
+        {page < pageCount ? (
+          <PaginationButton label="Next page" onClick={() => onPageChange(page + 1)}>
+            <ChevronRight className="size-4" strokeWidth={2.25} />
+          </PaginationButton>
+        ) : null}
+      </nav>
+    </div>
   );
 }
 

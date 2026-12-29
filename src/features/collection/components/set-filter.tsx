@@ -2,9 +2,14 @@
 
 import { ChevronDown } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
+import {
+  dropdownOptionActiveClassName,
+  dropdownOptionClassName,
+  dropdownPanelClassName,
+} from "@/components/ui/dropdown-panel";
 import { SetIcon } from "@/components/ui/set-icon";
 
-export type CollectionSetOption = {
+type CollectionSetOption = {
   code: string;
   name: string;
 };
@@ -76,7 +81,7 @@ export function SetFilter({ sets, value, onChange }: SetFilterProps) {
           id={listId}
           role="listbox"
           aria-label="Set"
-          className="absolute z-20 mt-1 max-h-72 w-max min-w-full overflow-auto rounded-xl border border-violet-400/30 bg-[#120a1c] py-1 shadow-[0_0_24px_rgba(168,85,247,0.18)]"
+          className={`absolute z-20 mt-1 max-h-72 w-max min-w-full overflow-auto ${dropdownPanelClassName}`}
         >
           <li>
             <button
@@ -84,7 +89,7 @@ export function SetFilter({ sets, value, onChange }: SetFilterProps) {
               role="option"
               aria-selected={selected === undefined}
               onClick={() => choose("")}
-              className="flex w-full items-center px-3 py-2 text-left text-sm text-violet-100 hover:bg-violet-900/40"
+              className={`flex w-full items-center px-3 py-2 text-left text-sm ${dropdownOptionClassName}`}
             >
               All sets
             </button>
@@ -98,8 +103,8 @@ export function SetFilter({ sets, value, onChange }: SetFilterProps) {
                   role="option"
                   aria-selected={isSelected}
                   onClick={() => choose(set.code)}
-                  className={`flex w-full items-center gap-2 px-3 py-2 text-left text-sm whitespace-nowrap text-violet-100 hover:bg-violet-900/40 ${
-                    isSelected ? "bg-violet-900/35" : ""
+                  className={`flex w-full items-center gap-2 px-3 py-2 text-left text-sm whitespace-nowrap ${dropdownOptionClassName} ${
+                    isSelected ? dropdownOptionActiveClassName : ""
                   }`}
                 >
                   <SetIcon code={set.code} />

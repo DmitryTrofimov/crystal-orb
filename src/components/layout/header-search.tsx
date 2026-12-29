@@ -1,18 +1,29 @@
 "use client";
 
 import { Search } from "lucide-react";
-import { useEffect, useId, type KeyboardEvent as ReactKeyboardEvent } from "react";
+import {
+  useEffect,
+  useId,
+  type KeyboardEvent as ReactKeyboardEvent,
+} from "react";
 import { useHeaderCardSearch } from "@/components/layout/use-header-card-search";
+import { dropdownOptionActiveClassName, dropdownOptionClassName, dropdownPanelClassName } from "@/components/ui/dropdown-panel";
 import { SetIcon } from "@/components/ui/set-icon";
 import { VioletPill } from "@/components/ui/violet-pill";
 import { loadSetIconMap } from "@/lib/scryfall/set-icons";
-import { getScryfallSuggestionTags, type ScryfallCardSuggestion } from "@/lib/scryfall/search";
+import {
+  getScryfallSuggestionTags,
+  type ScryfallCardSuggestion,
+} from "@/lib/scryfall/search";
 
 function openSuggestion(uri: string) {
   window.open(uri, "_blank", "noopener,noreferrer");
 }
 
-function selectSuggestion(suggestion: ScryfallCardSuggestion, dismiss: () => void) {
+function selectSuggestion(
+  suggestion: ScryfallCardSuggestion,
+  dismiss: () => void,
+) {
   openSuggestion(suggestion.scryfallUri);
   dismiss();
 }
@@ -35,7 +46,9 @@ export function HeaderSearch() {
   } = useHeaderCardSearch();
 
   useEffect(() => {
-    void loadSetIconMap();
+    void loadSetIconMap().catch(() => {
+      // Set icons fall back to the Scryfall CDN URL.
+    });
   }, []);
 
   function onInputKeyDown(event: ReactKeyboardEvent<HTMLInputElement>) {
@@ -57,7 +70,9 @@ export function HeaderSearch() {
 
     if (event.key === "Enter" && activeIndex >= 0) {
       event.preventDefault();
-      selectActiveSuggestion((suggestion) => selectSuggestion(suggestion, dismiss));
+      selectActiveSuggestion((suggestion) =>
+        selectSuggestion(suggestion, dismiss),
+      );
     }
   }
 
@@ -88,10 +103,14 @@ export function HeaderSearch() {
           id={listId}
           role="listbox"
           aria-label="Card search results"
-          className="absolute top-full right-0 z-30 mt-1 max-h-80 min-w-full w-max max-w-[min(44rem,calc(100vw-2rem))] overflow-x-auto overflow-y-auto rounded-xl border border-violet-400/30 bg-[#120a1c] py-1 shadow-[0_0_24px_rgba(168,85,247,0.18)]"
+          className={`absolute top-full right-0 z-30 mt-1 max-h-80 min-w-full w-max max-w-[min(44rem,calc(100vw-2rem))] overflow-x-auto overflow-y-auto ${dropdownPanelClassName}`}
         >
-          {loading ? <li className="px-3 py-2 text-violet-200/70">Searching…</li> : null}
-          {!loading && error ? <li className="px-3 py-2 text-violet-200/70">{error}</li> : null}
+          {loading ? (
+            <li className="px-3 py-2 text-violet-200/70">Searching…</li>
+          ) : null}
+          {!loading && error ? (
+            <li className="px-3 py-2 text-violet-200/70">{error}</li>
+          ) : null}
           {!loading && !error && suggestions.length === 0 ? (
             <li className="px-3 py-2 text-violet-200/70">No cards found</li>
           ) : null}
@@ -99,15 +118,17 @@ export function HeaderSearch() {
             ? suggestions.map((suggestion, index) => {
                 const isActive = index === activeIndex;
                 return (
-                  <li key={`${suggestion.name}-${suggestion.setCode}-${suggestion.collectorNumber}`}>
+                  <li
+                    key={`${suggestion.name}-${suggestion.setCode}-${suggestion.collectorNumber}`}
+                  >
                     <button
                       type="button"
                       role="option"
                       aria-selected={isActive}
                       onMouseEnter={() => setActiveIndex(index)}
                       onClick={() => selectSuggestion(suggestion, dismiss)}
-                      className={`grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-3 py-2 text-left whitespace-nowrap text-violet-100 hover:bg-violet-900/40 ${
-                        isActive ? "bg-violet-900/35" : ""
+                      className={`grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-3 py-2 text-left whitespace-nowrap ${dropdownOptionClassName} ${
+                        isActive ? dropdownOptionActiveClassName : ""
                       }`}
                     >
                       <span className="flex min-w-0 items-center gap-2">
@@ -115,7 +136,10 @@ export function HeaderSearch() {
                           {suggestion.name} # {suggestion.collectorNumber}
                         </span>
                         {getScryfallSuggestionTags(suggestion).map((label) => (
-                          <VioletPill key={label} className="shrink-0 font-normal text-violet-50">
+                          <VioletPill
+                            key={label}
+                            className="shrink-0 font-normal text-violet-50"
+                          >
                             {label}
                           </VioletPill>
                         ))}

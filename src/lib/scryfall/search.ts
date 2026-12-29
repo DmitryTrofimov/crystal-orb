@@ -22,7 +22,7 @@ const searchResponseSchema = z.object({
   next_page: z.url().optional(),
 });
 
-export type PromoStampTag = "Stamp" | "Planeswalker Stamp";
+type PromoStampTag = "Stamp" | "Planeswalker Stamp";
 
 export type ScryfallCardSuggestion = {
   name: string;

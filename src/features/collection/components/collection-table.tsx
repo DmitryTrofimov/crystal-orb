@@ -1,6 +1,5 @@
 "use client";
 
-import { ChevronDown, ChevronUp } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
@@ -10,6 +9,7 @@ import {
   DataTableHead,
   DataTableHeader,
   DataTableRow,
+  DataTableSortHeader,
   tableButtonClassName,
   tableSearchClassName,
 } from "@/components/ui/data-table";
@@ -153,46 +153,9 @@ export function CollectionTable({ entries }: CollectionTableProps) {
     setSortDir("asc");
   }
 
-  function sortChevrons(key: SortKey) {
-    const active = sortKey === key;
-
-    return (
-      <span className="inline-flex flex-col -space-y-1.5" aria-hidden>
-        <ChevronUp
-          className={`size-3.5 ${active && sortDir === "asc" ? "text-violet-100" : "text-violet-200/35"}`}
-          strokeWidth={2.25}
-        />
-        <ChevronDown
-          className={`size-3.5 ${active && sortDir === "desc" ? "text-violet-100" : "text-violet-200/35"}`}
-          strokeWidth={2.25}
-        />
-      </span>
-    );
-  }
-
-  function sortableHeader(label: string, key: SortKey) {
-    const isActive = sortKey === key;
-
-    return (
-      <th
-        className="px-4 py-3 font-medium"
-        aria-sort={isActive ? (sortDir === "asc" ? "ascending" : "descending") : "none"}
-      >
-        <button
-          type="button"
-          onClick={() => toggleSort(key)}
-          className="inline-flex items-center gap-1.5 text-left transition-colors hover:text-violet-100"
-        >
-          {label}
-          {sortChevrons(key)}
-        </button>
-      </th>
-    );
-  }
-
   return (
     <DataTable
-      tableClassName="min-w-[68rem]"
+      tableClassName="w-full min-w-[68rem] table-fixed"
       toolbar={
         <>
           <input
@@ -275,11 +238,29 @@ export function CollectionTable({ entries }: CollectionTableProps) {
       </colgroup>
       <DataTableHead>
         <DataTableHeader>Card Name</DataTableHeader>
-        {sortableHeader("Number", "collectorNumber")}
+        <DataTableSortHeader
+          label="Number"
+          sortKey="collectorNumber"
+          activeKey={sortKey}
+          sortDir={sortDir}
+          onSort={toggleSort}
+        />
         <DataTableHeader>Mana Cost</DataTableHeader>
-        {sortableHeader("Rarity", "rarity")}
+        <DataTableSortHeader
+          label="Rarity"
+          sortKey="rarity"
+          activeKey={sortKey}
+          sortDir={sortDir}
+          onSort={toggleSort}
+        />
         <DataTableHeader>Set</DataTableHeader>
-        {sortableHeader("Qty", "quantity")}
+        <DataTableSortHeader
+          label="Qty"
+          sortKey="quantity"
+          activeKey={sortKey}
+          sortDir={sortDir}
+          onSort={toggleSort}
+        />
         <DataTableHeader>Price</DataTableHeader>
       </DataTableHead>
       <tbody>

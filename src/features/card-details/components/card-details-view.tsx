@@ -5,6 +5,7 @@ import { CardIllustration } from "@/features/card-details/components/card-illust
 import { CardFaceDetailBlock } from "@/features/card-details/components/card-face-detail-block";
 import { CardLegalities } from "@/features/card-details/components/card-legalities";
 import { CardRelatedParts } from "@/features/card-details/components/card-related-parts";
+import { flavorTextClassName } from "@/features/card-details/lib/card-detail-styles";
 import type { CardDetail, FaceStatDisplay } from "@/features/card-details/types";
 
 const faceStatClassName = "font-display text-base text-white";
@@ -21,7 +22,6 @@ type CardDetailsViewProps = {
   card: CardDetail;
 };
 
-const flavorTextClassName = "text-sm italic leading-relaxed text-white/70";
 const cardFaceNameClassName = "font-display text-xl font-semibold text-white";
 const setIconClassName =
   "size-6 shrink-0 object-contain [filter:invert(55%)_sepia(60%)_saturate(600%)_hue-rotate(210deg)]";

@@ -11,6 +11,14 @@ export function capitalize(value: string): string {
   return value.charAt(0).toUpperCase() + value.slice(1);
 }
 
+export function formatSnakeLabel(value: string): string {
+  return value
+    .split("_")
+    .filter((part) => part.length > 0)
+    .map((part) => capitalize(part))
+    .join(" ");
+}
+
 /** Scryfall `lang` on printings (ISO 639-1 plus zhs, zht, etc.). */
 const CARD_LANGUAGE_LABELS: Record<string, string> = {
   en: "English",

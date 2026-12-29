@@ -14,7 +14,3 @@ export type CollectionEntry = {
   rarity: string;
 };
 
-export type Collection = {
-  entries: CollectionEntry[];
-  totalCopies: number;
-};

@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import type { CatalogSet } from "@/features/sets/types";
+import { singleDash } from "@/lib/text";
 
 const setRowSchema = z.object({
   id: z.uuid(),
@@ -24,7 +25,7 @@ export async function setsList(): Promise<CatalogSet[]> {
 
   return z.array(setRowSchema).parse(data).map((set) => ({
     id: set.id,
-    name: set.name,
+    name: singleDash(set.name),
     code: set.code,
     releasedAt: set.released_at,
     cardCount: set.card_count,
